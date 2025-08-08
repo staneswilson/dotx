@@ -189,6 +189,9 @@ export default function GamePage() {
                 await apiCreateGame(gameId, initialGame);
                 sessionStorage.setItem(`dotx-player-${gameId}`, creatorId);
                 setLocalPlayerId(creatorId);
+                // Optimistically set state so UI doesn't flash "not found" until next poll
+                setGame(initialGame);
+                setGameNotFound(false);
                 toast({ title: "Room created!", description: "Share the room code with your friends." });
             } catch (error) {
                 console.error("Failed to create game:", error);

@@ -4,14 +4,15 @@ import type { Game, Player } from '@/lib/types';
 
 export async function POST(
   _req: Request,
-  { params }: { params: { gameId: string } }
+  { params }: { params: Promise<{ gameId: string }> }
 ) {
-  const key = `game:${params.gameId}`;
+  const { gameId } = await params;
+  const key = `game:${gameId}`;
   const game = (await kv.get<Game>(key)) as Game | null;
   if (!game) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-
-  if (game.gameState !== 'setup') {
-    return NextResponse.json({ error: 'Not in setup' }, { status: 409 });
+  // Allow joining if game not finished and there is a free slot
+  if (game.gameState === 'finished') {
+    return NextResponse.json({ error: 'Game finished' }, { status: 409 });
   }
 
   const idx = game.settings.players.findIndex(p => !p.id);
